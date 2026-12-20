@@ -1,0 +1,39 @@
+# Internal planning & architecture documentation (kept local)
+/docs/
+
+# Gradle & Build outputs
+.gradle/
+**/build/
+/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+
+# Local environment & signing secrets (NEVER commit)
+/local.properties
+/keystore.properties
+*.jks
+*.keystore
+*.p12
+
+# IDE & Editor files
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.kotlin/
+
+# OS & Temp artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.swp
+*~
