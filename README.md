@@ -1,4 +1,4 @@
-# WHAT IF — The Possibility Engine
+# WHAT IF — App The Possibility Engine
 
 > **"The future is not predicted. It is explored."**
 
