@@ -1,5 +1,17 @@
 # Release Notes — WHAT IF: The Possibility Engine
 
+## `v0.2.0-stageB` — Scenario Management & Room Persistence (2026-12-23)
+
+> **Status:** Stage B Engineering Milestone (Stages C–G pending).
+
+### Added in Stage B
+- **Room SQLite Database (`version = 1`, schema exported):** All 8 entities (`ScenarioEntity`, `VariableEntity`, `RuleEntity`, `EventEntity`, `TimelineEntity`, `ScenarioBranchEntity`, `SimulationRunEntity`, `SimulationResultEntity`), foreign-key cascades, 12 indexes, and 6 DAOs.
+- **Scenario CRUD & Offline Template Cloning:** Create, edit, duplicate (deep UUID-remapped copy), and delete scenarios transactionally in local Room storage; clone any of the 8 curated offline templates (with starter variables, rules, events, primary timeline, and root branch) into local storage in one tap.
+- **New Screens & Room Integration:** `CreateScenarioScreen`, `ScenarioConfigScreen`, Room-backed `HomeScreen` & `ExploreScreen`, and upgraded `TemplatesScreen`.
+- **Verification:** `19/19` unit tests passed (`0` failures), `0` Lint errors, Debug APK (`18.46 MB`).
+
+---
+
 ## `v0.1.0-stageA` — Foundation Pre-Release (2026-12-20)
 
 > **Status:** Internal Engineering / QA Foundation Build (**Not Production v1.0 Ready** — Stages B–G pending).

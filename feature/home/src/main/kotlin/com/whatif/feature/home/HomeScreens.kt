@@ -20,17 +20,18 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesomeMotion
-import androidx.compose.material.icons.rounded.Explore
-import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -50,12 +51,14 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.whatif.core.design.components.BifurcationEmblem
 import com.whatif.core.design.components.EpistemicDisclaimerBanner
+import com.whatif.core.design.components.LabConfirmationDialog
 import com.whatif.core.design.components.LabStatePlaceholder
 import com.whatif.core.design.components.LabSurfaceCard
 import com.whatif.core.design.components.ModeBadge
 import com.whatif.core.design.components.TelemetryChip
 import com.whatif.core.design.theme.WhatIfTheme
 import com.whatif.core.model.ScenarioMode
+import com.whatif.core.model.ScenarioSummary
 import com.whatif.core.model.ScenarioTemplateOverview
 import com.whatif.core.model.TemplateDifficulty
 import kotlinx.coroutines.launch
@@ -225,14 +228,24 @@ fun OnboardingRoute(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeRoute(
-    engineVersion: String,
+    onCreateScenario: () -> Unit,
+    onOpenScenario: (String) -> Unit,
     onNavigateToTemplates: () -> Unit,
-    onNavigateToExplore: () -> Unit,
-    onNavigateToSettings: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val labColors = WhatIfTheme.labColors
+
+    uiState.pendingDelete?.let { candidate ->
+        LabConfirmationDialog(
+            title = "Delete Scenario?",
+            body = "Permanently remove \"${candidate.scenario.title}\" and all ${candidate.variableCount} variables, ${candidate.ruleCount} rules, and ${candidate.branchCount} branches?",
+            confirmLabel = "Delete",
+            isDestructive = true,
+            onConfirm = viewModel::onConfirmDelete,
+            onDismiss = viewModel::onDismissDelete,
+        )
+    }
 
     LazyColumn(
         modifier = Modifier
@@ -274,6 +287,7 @@ fun HomeRoute(
             }
         }
 
+        // Quick Actions Strip
         item {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -281,12 +295,34 @@ fun HomeRoute(
             ) {
                 LabSurfaceCard(
                     modifier = Modifier.weight(1f),
+                    onClick = onCreateScenario,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = "New Scenario",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = "Create from scratch",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                LabSurfaceCard(
+                    modifier = Modifier.weight(1f),
                     onClick = onNavigateToTemplates,
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.AutoAwesomeMotion,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.secondary,
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
@@ -300,70 +336,22 @@ fun HomeRoute(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-
-                LabSurfaceCard(
-                    modifier = Modifier.weight(1f),
-                    onClick = onNavigateToExplore,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Explore,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.secondary,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Text(
-                        text = "Explore",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = "Search & filter",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
         }
 
         item {
-            LabSurfaceCard(modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "Stage A — Laboratory Foundation",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    TelemetryChip(text = "ENGINE $engineVersion")
-                }
-                Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
-                    text = "Clean Architecture modules, offline dark-first design system, deterministic PRNG/safety kernel, navigation, and persisted settings are active. Local Room scenario creation and persistence attach next in Stage B.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    text = "Your Scenarios",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
                 )
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedButton(onClick = onNavigateToSettings) {
-                    Icon(
-                        imageVector = Icons.Rounded.Tune,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text("Configure Theme & Engine Defaults")
-                }
+                TelemetryChip(text = "${uiState.totalScenarioCount} SAVED")
             }
-        }
-
-        item {
-            Text(
-                text = "Curated Scenario Blueprints",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-            )
             Spacer(modifier = Modifier.height(8.dp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
@@ -384,11 +372,35 @@ fun HomeRoute(
             }
         }
 
-        items(uiState.featuredTemplates, key = { it.id }) { template ->
-            TemplateOverviewCard(
-                template = template,
-                onClick = onNavigateToTemplates,
-            )
+        if (uiState.scenarios.isEmpty()) {
+            item {
+                LabStatePlaceholder(
+                    icon = Icons.Rounded.Science,
+                    title = if (uiState.totalScenarioCount == 0) {
+                        "Your Laboratory Is Ready"
+                    } else {
+                        "No Scenarios In This Mode"
+                    },
+                    description = if (uiState.totalScenarioCount == 0) {
+                        "Clone one of the 8 offline templates or author your own hypothetical world in local Room storage."
+                    } else {
+                        "Switch the mode filter above or create a new scenario in this mode."
+                    },
+                    primaryActionLabel = "Browse Templates",
+                    onPrimaryAction = onNavigateToTemplates,
+                    secondaryActionLabel = "Create From Scratch",
+                    onSecondaryAction = onCreateScenario,
+                )
+            }
+        } else {
+            items(uiState.scenarios, key = { it.scenario.id }) { summary ->
+                LocalScenarioCard(
+                    summary = summary,
+                    onOpen = { onOpenScenario(summary.scenario.id) },
+                    onDuplicate = { viewModel.onDuplicateScenario(summary.scenario.id) },
+                    onDelete = { viewModel.onRequestDelete(summary) },
+                )
+            }
         }
 
         item { Spacer(modifier = Modifier.height(24.dp)) }
@@ -398,6 +410,7 @@ fun HomeRoute(
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ExploreRoute(
+    onOpenScenario: (String) -> Unit,
     viewModel: ExploreViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -405,6 +418,8 @@ fun ExploreRoute(
     uiState.inspectedTemplate?.let { template ->
         TemplateDetailBottomSheet(
             template = template,
+            isCloning = uiState.isCloning,
+            onClone = { viewModel.onCloneInspectedTemplate(onOpenScenario) },
             onDismiss = viewModel::onDismissTemplateSheet,
         )
     }
@@ -427,7 +442,7 @@ fun ExploreRoute(
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
-            placeholder = { Text("Search premises, variables, or worlds...") },
+            placeholder = { Text("Search your worlds, tags, or templates...") },
         )
         Spacer(modifier = Modifier.height(10.dp))
         FlowRow(
@@ -463,11 +478,11 @@ fun ExploreRoute(
         }
         Spacer(modifier = Modifier.height(12.dp))
 
-        if (uiState.results.isEmpty()) {
+        if (uiState.localScenarios.isEmpty() && uiState.templates.isEmpty()) {
             LabStatePlaceholder(
                 icon = Icons.Rounded.SearchOff,
                 title = "No matching scenarios",
-                description = "Adjust your search terms or reset active filters to view all offline blueprints.",
+                description = "Adjust your search terms or reset active filters to view local worlds and templates.",
                 primaryActionLabel = "Reset Filters",
                 onPrimaryAction = viewModel::onResetFilters,
             )
@@ -475,12 +490,38 @@ fun ExploreRoute(
             LazyColumn(
                 verticalArrangement = Arrangement.spacedBy(WhatIfTheme.spacing.md),
             ) {
-                items(uiState.results, key = { it.id }) { template ->
-                    TemplateOverviewCard(
-                        template = template,
-                        onClick = { viewModel.onInspectTemplate(template) },
-                    )
+                if (uiState.localScenarios.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = "My Saved Worlds (${uiState.localScenarios.size})",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+                    items(uiState.localScenarios, key = { "local_${it.scenario.id}" }) { summary ->
+                        LocalScenarioCard(
+                            summary = summary,
+                            onOpen = { onOpenScenario(summary.scenario.id) },
+                        )
+                    }
                 }
+
+                if (uiState.templates.isNotEmpty()) {
+                    item {
+                        Text(
+                            text = "Offline Templates (${uiState.templates.size})",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onBackground,
+                        )
+                    }
+                    items(uiState.templates, key = { it.id }) { template ->
+                        TemplateOverviewCard(
+                            template = template,
+                            onClick = { viewModel.onInspectTemplate(template) },
+                        )
+                    }
+                }
+
                 item { Spacer(modifier = Modifier.height(24.dp)) }
             }
         }
@@ -490,6 +531,7 @@ fun ExploreRoute(
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun TemplatesRoute(
+    onTemplateCloned: (String) -> Unit,
     viewModel: TemplatesViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -497,6 +539,8 @@ fun TemplatesRoute(
     uiState.inspectedTemplate?.let { template ->
         TemplateDetailBottomSheet(
             template = template,
+            isCloning = uiState.isCloning,
+            onClone = { viewModel.onCloneInspectedTemplate(onTemplateCloned) },
             onDismiss = viewModel::onDismissTemplateSheet,
         )
     }
@@ -513,7 +557,7 @@ fun TemplatesRoute(
             color = MaterialTheme.colorScheme.onBackground,
         )
         Text(
-            text = "Inspect transparent starting assumptions across 8 offline templates.",
+            text = "Inspect transparent assumptions and clone any offline template into your local Room database.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -546,6 +590,78 @@ fun TemplatesRoute(
                 )
             }
             item { Spacer(modifier = Modifier.height(24.dp)) }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LocalScenarioCard(
+    summary: ScenarioSummary,
+    onOpen: () -> Unit,
+    onDuplicate: (() -> Unit)? = null,
+    onDelete: (() -> Unit)? = null,
+) {
+    val scenario = summary.scenario
+    LabSurfaceCard(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = onOpen,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ModeBadge(mode = scenario.mode)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (onDuplicate != null) {
+                    IconButton(onClick = onDuplicate) {
+                        Icon(
+                            imageVector = Icons.Rounded.ContentCopy,
+                            contentDescription = "Duplicate scenario",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+                if (onDelete != null) {
+                    IconButton(onClick = onDelete) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteOutline,
+                            contentDescription = "Delete scenario",
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(18.dp),
+                        )
+                    }
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = scenario.title,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        if (scenario.description.isNotBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = scenario.description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            TelemetryChip(text = "${scenario.maxTicks} ${scenario.timeUnitLabel.uppercase()}")
+            TelemetryChip(text = "${summary.variableCount} VARS")
+            TelemetryChip(text = "${summary.ruleCount} RULES")
+            TelemetryChip(text = "${summary.eventCount} EVENTS")
+            TelemetryChip(text = "${summary.branchCount} BRANCH")
         }
     }
 }
@@ -599,6 +715,8 @@ private fun TemplateOverviewCard(
 @Composable
 private fun TemplateDetailBottomSheet(
     template: ScenarioTemplateOverview,
+    isCloning: Boolean,
+    onClone: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     ModalBottomSheet(
@@ -639,7 +757,7 @@ private fun TemplateDetailBottomSheet(
                 )
             }
             Text(
-                text = "Key Variables Included",
+                text = "Starter Variables Included (${template.variableCount})",
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )
@@ -651,11 +769,13 @@ private fun TemplateDetailBottomSheet(
                     TelemetryChip(text = variableName)
                 }
             }
-            Text(
-                text = "Template cloning into Room persistence unlocks in Stage B.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Button(
+                onClick = onClone,
+                enabled = !isCloning,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(if (isCloning) "Cloning to Local Lab..." else "Clone & Open in My Lab")
+            }
             OutlinedButton(
                 onClick = onDismiss,
                 modifier = Modifier.fillMaxWidth(),
@@ -666,4 +786,3 @@ private fun TemplateDetailBottomSheet(
         }
     }
 }
-

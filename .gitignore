@@ -1,3 +1,5 @@
+*.iml
+.gradle
 # Internal planning & architecture documentation (kept local)
 /docs/
 
@@ -19,6 +21,7 @@ captures/
 /keystore.properties
 *.jks
 *.keystore
+/.idea
 *.p12
 
 # IDE & Editor files
@@ -31,6 +34,15 @@ captures/
 
 # OS & Temp artifacts
 .DS_Store
+/build
+/*/build
+/*/*/build
+/captures
+.externalNativeBuild
+.cxx
+*.apk
+*.aab
+
 Thumbs.db
 desktop.ini
 *.log
