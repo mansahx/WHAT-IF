@@ -75,6 +75,9 @@ interface ScenarioDao {
     @Query("UPDATE scenarios SET is_archived = :archived, updated_at = :updatedAt WHERE id = :scenarioId")
     suspend fun setArchived(scenarioId: String, archived: Boolean, updatedAt: Long)
 
+    @Query("UPDATE scenarios SET updated_at = :updatedAt WHERE id = :scenarioId")
+    suspend fun touchUpdatedAt(scenarioId: String, updatedAt: Long)
+
     @Query("DELETE FROM scenarios WHERE id = :scenarioId")
     suspend fun deleteById(scenarioId: String)
 }
@@ -111,6 +114,9 @@ interface RuleDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(rule: RuleEntity)
 
+    @Query("UPDATE rules SET is_enabled = 0 WHERE id IN (:ruleIds)")
+    suspend fun disableByIds(ruleIds: List<String>)
+
     @Query("DELETE FROM rules WHERE id = :ruleId")
     suspend fun deleteById(ruleId: String)
 }
@@ -128,6 +134,9 @@ interface EventDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(event: EventEntity)
+
+    @Query("UPDATE events SET is_enabled = 0 WHERE id IN (:eventIds)")
+    suspend fun disableByIds(eventIds: List<String>)
 
     @Query("DELETE FROM events WHERE id = :eventId")
     suspend fun deleteById(eventId: String)

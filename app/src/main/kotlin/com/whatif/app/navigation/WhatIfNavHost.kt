@@ -36,9 +36,11 @@ import com.whatif.feature.home.ExploreRoute
 import com.whatif.feature.home.HomeRoute
 import com.whatif.feature.home.OnboardingRoute
 import com.whatif.feature.home.TemplatesRoute
+import com.whatif.feature.rules.RuleBuilderRoute
 import com.whatif.feature.scenario.CreateScenarioRoute
 import com.whatif.feature.scenario.ScenarioConfigRoute
 import com.whatif.feature.settings.SettingsRoute
+import com.whatif.feature.variables.VariableEditorRoute
 import kotlinx.serialization.Serializable
 
 // Type-safe Navigation Compose routes (NAVIGATION_FLOW.md)
@@ -49,6 +51,8 @@ import kotlinx.serialization.Serializable
 @Serializable data object SettingsDest
 @Serializable data object CreateScenarioDest
 @Serializable data class ScenarioConfigDest(val scenarioId: String)
+@Serializable data class VariableEditorDest(val scenarioId: String)
+@Serializable data class RuleBuilderDest(val scenarioId: String)
 
 private data class TopLevelNavItem(
     val route: Any,
@@ -189,6 +193,31 @@ fun WhatIfNavHost(
                                     navController.navigate(ScenarioConfigDest(otherId)) {
                                         launchSingleTop = true
                                     }
+                                },
+                                onOpenVariables = { id ->
+                                    navController.navigate(VariableEditorDest(id))
+                                },
+                                onOpenRules = { id ->
+                                    navController.navigate(RuleBuilderDest(id))
+                                },
+                            )
+                        }
+
+                        composable<VariableEditorDest> { entry ->
+                            val args = entry.toRoute<VariableEditorDest>()
+                            VariableEditorRoute(
+                                scenarioId = args.scenarioId,
+                                onBack = { navController.popBackStack() },
+                            )
+                        }
+
+                        composable<RuleBuilderDest> { entry ->
+                            val args = entry.toRoute<RuleBuilderDest>()
+                            RuleBuilderRoute(
+                                scenarioId = args.scenarioId,
+                                onBack = { navController.popBackStack() },
+                                onGoToVariables = {
+                                    navController.navigate(VariableEditorDest(args.scenarioId))
                                 },
                             )
                         }

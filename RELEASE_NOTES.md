@@ -1,5 +1,18 @@
 # Release Notes — WHAT IF: The Possibility Engine
 
+## `v0.3.0-stageC` — Variable & Rule System (2026-12-23)
+
+> **Status:** Stage C Engineering Milestone (Stages D–G pending).
+
+### Added in Stage C
+- **Simulation Modeling Core (`:core:simulation`):** `VariableEngine` (type validation, clamping, Tarjan SCC feedback-loop detection, deletion impact scanner), `RuleValidator` (strict AST & State Transition type validation rejecting invalid rules), and `RuleSummaryFormatter` (plain-language previews).
+- **Room Authoring Persistence (`:data`, `:domain`):** `RoomVariableRepository`, `RoomRuleRepository`, `RoomEventRepository` with transactional dependent-rule disabling on variable deletion.
+- **Typed Variable Editor (`:feature:variables`):** Create/edit/delete `DECIMAL`, `INTEGER`, `PERCENTAGE`, `BOOLEAN`, and `CATEGORY` variables with min/max clamping, Monte Carlo initial distributions (`Fixed`, `Uniform`, `Triangular`, `Normal`), feedback-loop badges, and safe dependency impact confirmation dialogs.
+- **Visual Rule & State Transition Builder (`:feature:rules`):** Priority-ordered rule cards (`#01`, `#02`), priority up/down reordering, enable switches, conditional & state-transition AST sheets supporting literal, scaled-variable, and uniform-range operands.
+- **Verification:** `26/26` unit tests passed across 11 suites (`0` failures), `0` Lint errors, Debug APK (`18.66 MB`).
+
+---
+
 ## `v0.2.0-stageB` — Scenario Management & Room Persistence (2026-12-23)
 
 > **Status:** Stage B Engineering Milestone (Stages C–G pending).

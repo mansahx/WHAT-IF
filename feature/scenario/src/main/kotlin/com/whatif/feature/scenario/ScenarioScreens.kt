@@ -272,6 +272,8 @@ fun ScenarioConfigRoute(
     scenarioId: String,
     onBack: () -> Unit,
     onOpenScenario: (String) -> Unit,
+    onOpenVariables: (String) -> Unit,
+    onOpenRules: (String) -> Unit,
     viewModel: ScenarioConfigViewModel = hiltViewModel(),
 ) {
     LaunchedEffect(scenarioId) {
@@ -387,9 +389,27 @@ fun ScenarioConfigRoute(
                             TelemetryChip(text = "${summary.branchCount} BRANCHES")
                             TelemetryChip(text = "${summary.runCount} RUNS")
                         }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Button(
+                                onClick = { onOpenVariables(scenarioId) },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Variables (${summary.variableCount})")
+                            }
+                            OutlinedButton(
+                                onClick = { onOpenRules(scenarioId) },
+                                modifier = Modifier.weight(1f),
+                            ) {
+                                Text("Rules (${summary.ruleCount})")
+                            }
+                        }
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Interactive Variable & Rule editors unlock in Stage C; local simulation execution attaches in Stage D.",
+                            text = "Local discrete-time simulation execution & stepping attach next in Stage D.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

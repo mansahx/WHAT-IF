@@ -9,7 +9,7 @@
 ![UI](https://img.shields.io/badge/UI-Jetpack%20Compose%20%2B%20Material%203-4D94FF?style=flat-square)
 ![Architecture](https://img.shields.io/badge/Architecture-Clean%20Architecture%20%2B%20MVVM-9B7BFF?style=flat-square)
 ![Offline](https://img.shields.io/badge/Network-100%25%20Offline%20(Zero%20INTERNET)-2DD4BF?style=flat-square)
-![Stage](https://img.shields.io/badge/Build-0.2.0--stageB%20(Room%20%2B%20Scenarios)-4D94FF?style=flat-square)
+![Stage](https://img.shields.io/badge/Build-0.3.0--stageC%20(Variables%20%2B%20Rules)-9B7BFF?style=flat-square)
 
 **WHAT IF — The Possibility Engine** is an experimental, **100% offline-first native Android application** for modeling hypothetical worlds and exploring conditional personal decisions using explicit variables, structured rules, discrete events, branching timelines, and reproducible on-device Monte Carlo simulations.
 
@@ -201,13 +201,13 @@ Development follows a disciplined, staged vertical-slice plan where every stage 
 |---|---|---|
 | **Stage A — Foundation** | 16-module Clean Architecture scaffold, Laboratory Design System, Hilt DI, adaptive type-safe Navigation, Pure-JVM PRNG & MathSafetyGuard, Onboarding, Home, Explore, 8 Offline Template Blueprints, persisted Settings, adaptive vector app icon, Debug & R8 Release APKs | **Completed & Verified** |
 | **Stage B — Scenario Management** | Room Database (8 entities + 6 DAOs + exported v1 schema), transactional `RoomScenarioRepository`, Create/Edit/Duplicate/Delete scenarios, 1-tap cloning of all 8 starter template bundles into Room, domain/data/ViewModel tests | **Completed & Verified** |
-| **Stage C — Variable & Rule System** | Typed Variable Editor (Decimal, Int, %, Bool, Category + distributions), visual `IF -> THEN` Rule Builder & State Transition builder, AST validation | Planned |
+| **Stage C — Variable & Rule System** | `VariableEngine` (Tarjan SCC feedback-loop graph, bounds, safe deletion impact), `RuleValidator` AST validator, `RuleSummaryFormatter`, Room Variable/Rule/Event repos, typed Variable Editor (5 types + Monte Carlo distributions), visual Rule & State Transition Builder | **Completed & Verified** |
 | **Stage D — Simulation Engine** | Full `ScenarioEngine`, `VariableEngine`, `RuleEngine`, `EventEngine`, `StateTransitionEngine`, `SimulationController` (play/pause/resume/step/reset), tick state & causal trace recording | Planned |
 | **Stage E — Branching System** | Multi-level timeline forking at any tick with immutable parent checkpoints, fork overrides, parallel world batch execution | Planned |
 | **Stage F — Visualization** | Custom Jetpack Compose `Canvas` charts (Time-Series Line, Event Marker Track, Category Regime Strip, Interactive Branching Tree, Results & Trace Inspector) | Planned |
 | **Stage G — Advanced Simulation** | Parallel seeded Monte Carlo ensembles (`10..500` runs) with P10/P25/P50/P75/P90 fan charts, compact Room aggregation, World Comparison Studio & performance benchmarks | Planned |
 
-> **Honest Pre-Release Notice:** Build `0.2.0-stageB` delivers the complete Stage A foundation plus Stage B Room persistence and scenario management. Variable/Rule editors, full simulation execution, branching, Canvas charts, and Monte Carlo ensembles follow progressively in Stages C–G.
+> **Honest Pre-Release Notice:** Build `0.3.0-stageC` delivers Stages A–C (Clean Architecture foundation, Room 8-entity database, scenario management, 8 cloneable templates, typed variable editor, and visual rule/state-transition builder). Full simulation stepping, branching timelines, Canvas charts, and Monte Carlo ensembles follow in Stages D–G.
 
 ---
 
@@ -237,15 +237,15 @@ adb shell am start -n com.whatif.app/.MainActivity
 
 ---
 
-## 9. Verified Quality Metrics (`0.2.0-stageB`)
+## 9. Verified Quality Metrics (`0.3.0-stageC`)
 
 | Verification Gate | Result |
 |---|---|
 | **Full Gradle Build (`:app:assembleDebug` + `:app:lintDebug` + Unit Tests)** | `BUILD SUCCESSFUL` (16 modules + Room v1 schema export) |
-| **Unit Tests (7 suites across `:core:simulation`, `:domain`, `:core:common`, `:data`, `:feature:scenario`, `:feature:settings`)** | **19 / 19 passed** (0 failures, 0 errors) |
+| **Unit Tests (11 suites across `:core:simulation`, `:domain`, `:core:common`, `:data`, `:feature:scenario`, `:feature:variables`, `:feature:rules`, `:feature:settings`)** | **26 / 26 passed** (0 failures, 0 errors) |
 | **Android Lint (`:app:lintDebug`)** | **0 Errors / 0 Fatal** |
 | **Room Schema Export (`WhatIfDatabase` v1)** | Verified (`28,724` bytes, 8 entities, 12 indexes) |
-| **Debug APK Size** | **18.46 MB** (`18,462,731` bytes) |
+| **Debug APK Size** | **18.66 MB** (`18,659,339` bytes) |
 | **Merged Manifest Network Permissions** | **0** (`INTERNET` & `ACCESS_NETWORK_STATE` absent) |
 
 ---
